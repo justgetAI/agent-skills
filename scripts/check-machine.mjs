@@ -44,10 +44,15 @@ for (const d of profiles) {
 
 // Ask Codex rather than parse its config, so CODEX_HOME, TOML spelling and disabled entries are handled.
 const codex = (...args) => JSON.parse(execFileSync("codex", [...args, "--json"], { encoding: "utf8", maxBuffer: 1 << 26 }))
-const codexPlugins = codex("plugin", "list").installed.filter(p => p.installed && p.enabled).map(p => p.pluginId)
-const codexServers = codex("mcp", "list").filter(m => m.enabled)
-report("codex", "plugins missing", c.plugins.filter(p => p.scope === "core" && p.codex && !codexPlugins.includes(p.codex.plugin)).map(p => p.codex.plugin))
-report("codex", "connections missing", c.connections.filter(m => m.scope === "core" && m.harnesses.includes("codex") && !codexServers.some(s => s.name === m.name && s.transport.url === m.url)).map(m => m.name))
+try {
+  const codexPlugins = codex("plugin", "list").installed.filter(p => p.installed && p.enabled).map(p => p.pluginId)
+  const codexServers = codex("mcp", "list").filter(m => m.enabled)
+  report("codex", "plugins missing", c.plugins.filter(p => p.scope === "core" && p.codex && !codexPlugins.includes(p.codex.plugin)).map(p => p.codex.plugin))
+  report("codex", "connections missing", c.connections.filter(m => m.scope === "core" && m.harnesses.includes("codex") && !codexServers.some(s => s.name === m.name && s.transport.url === m.url)).map(m => m.name))
+} catch (error) {
+  if (error.code !== "ENOENT") throw error
+  report("codex", "missing", ["codex executable not found"])
+}
 
 console.log(problems ? `${problems} problems` : "ok")
 process.exit(problems ? 1 : 0)
