@@ -55,6 +55,18 @@
       ]
     },
     {
+      "name": "design-md",
+      "source": "./design-md",
+      "description": "Create or refresh a project's design.md for on-brand reports, marketing pages, decks, and social graphics",
+      "version": "1.0.0",
+      "category": "design",
+      "tags": [
+        "design",
+        "brand",
+        "design-system"
+      ]
+    },
+    {
       "name": "orchestrating-swarms",
       "source": "./orchestrating-swarms",
       "description": "Multi-agent orchestration using Claude Code's TeammateTool and Task system",

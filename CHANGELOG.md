@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- `design-md`: standalone skill for creating or refreshing a project's brand guide, with a template and draft PR checklist.
 - `catalogue.json`: approved third-party skills and plugins by source, with scope and update policy. `scripts/check-catalogue.mjs` validates it.
 - `scripts/check-machine.mjs`: reports skills, plugins and connections missing from any Claude profile or Codex.
 
