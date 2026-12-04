@@ -1,0 +1,17 @@
+{
+  "name": "design-md",
+  "version": "1.0.0",
+  "description": "Create or refresh a project's design.md for on-brand reports, marketing pages, decks, and social graphics",
+  "author": {
+    "name": "justgetAI"
+  },
+  "homepage": "https://github.com/justgetAI/agent-skills",
+  "repository": "https://github.com/justgetAI/agent-skills",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Design MD",
+    "shortDescription": "Write a project-sourced design.md",
+    "category": "Design"
+  }
+}

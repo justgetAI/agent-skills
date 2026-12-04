@@ -14,10 +14,16 @@ With the `justgetai-tools` marketplace configured in Claude Code:
 claude plugin install design-md@justgetai-tools
 ```
 
+With the same marketplace configured in Codex:
+
+```bash
+codex plugin add design-md@justgetai-tools
+```
+
 ## Use
 
 Ask your agent to “Create a root `design.md` from this repo’s design sources” or “Refresh `design.md` to match the current theme and brand assets.”
 
-- [SKILL.md](SKILL.md) guides source discovery, writing, and verification.
-- [Template](references/template.md) provides the section order and canvas table.
-- [Checklist](references/checklist.md) covers review before a draft PR.
+- [SKILL.md](skills/design-md/SKILL.md) guides source discovery, writing, and verification.
+- [Template](skills/design-md/references/template.md) provides the section order and canvas table.
+- [Checklist](skills/design-md/references/checklist.md) covers review before a draft PR.
