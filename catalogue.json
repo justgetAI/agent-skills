@@ -327,6 +327,19 @@
       "update": "auto"
     },
     {
+      "name": "design-md",
+      "claude": {
+        "marketplace": "justgetAI/agent-skills",
+        "plugin": "design-md@justgetai-tools"
+      },
+      "codex": {
+        "marketplace": "justgetAI/agent-skills",
+        "plugin": "design-md@justgetai-tools"
+      },
+      "scope": "core",
+      "update": "auto"
+    },
+    {
       "name": "pstack",
       "claude": {
         "marketplace": "cursor/plugins",
