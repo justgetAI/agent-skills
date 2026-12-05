@@ -14,6 +14,8 @@ const ls = d => (existsSync(d) ? readdirSync(d) : [])
 // Unreadable or invalid files throw on purpose: a wrong "all present" is worse than a crash.
 const json = f => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : {})
 const hasSkill = (d, n) => existsSync(join(d, n, "SKILL.md"))
+const t3Mcp = json(join(home, ".t3/userdata/settings.json")).mcpServers ?? {}
+const hasT3Mcp = m => t3Mcp[m.name]?.enabled !== false && t3Mcp[m.name]?.transport?.url === m.url
 let problems = 0
 const report = (where, label, items) => {
   if (!items.length) return
@@ -39,7 +41,7 @@ for (const d of profiles) {
   report(d, "dropped plugins on", c.dropped.plugins.filter(p => enabled[p]))
   const config = d === ".claude" ? join(home, ".claude.json") : join(home, d, ".claude.json")
   const servers = json(config).mcpServers ?? {}
-  report(d, "connections missing", c.connections.filter(m => m.scope === "core" && m.harnesses.includes("claude") && servers[m.name]?.url !== m.url).map(m => m.name))
+  report(d, "connections missing", c.connections.filter(m => m.scope === "core" && m.harnesses.includes("claude") && servers[m.name]?.url !== m.url && !hasT3Mcp(m)).map(m => m.name))
 }
 
 // Ask Codex rather than parse its config, so CODEX_HOME, TOML spelling and disabled entries are handled.
@@ -48,7 +50,7 @@ try {
   const codexPlugins = codex("plugin", "list").installed.filter(p => p.installed && p.enabled).map(p => p.pluginId)
   const codexServers = codex("mcp", "list").filter(m => m.enabled)
   report("codex", "plugins missing", c.plugins.filter(p => p.scope === "core" && p.codex && !codexPlugins.includes(p.codex.plugin)).map(p => p.codex.plugin))
-  report("codex", "connections missing", c.connections.filter(m => m.scope === "core" && m.harnesses.includes("codex") && !codexServers.some(s => s.name === m.name && s.transport.url === m.url)).map(m => m.name))
+  report("codex", "connections missing", c.connections.filter(m => m.scope === "core" && m.harnesses.includes("codex") && !codexServers.some(s => s.name === m.name && s.transport.url === m.url) && !hasT3Mcp(m)).map(m => m.name))
 } catch (error) {
   if (error.code !== "ENOENT") throw error
   report("codex", "missing", ["codex executable not found"])
