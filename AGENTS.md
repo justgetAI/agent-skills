@@ -21,6 +21,7 @@ context-engineering/                the plugin root
 catalogue.json                      approved third-party skills, plugins and connections
 scripts/check-catalogue.mjs         validates the catalogue (--online checks the sources)
 scripts/check-machine.mjs           reports what this machine is missing (read-only)
+scripts/sync-antigravity-skills.mjs symlinks shared & core plugin skills into ~/.gemini/config/skills
 .agent/ .cursor/ .factory/ .windsurf/ skills/   symlinks into .agents/skills
 ```
 

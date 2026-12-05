@@ -2,15 +2,15 @@
 
 The skills are written with Claude Code tool names. On other harnesses, map each one to the closest tool below. When there's no equivalent, use the fallback and keep going. Never skip a gate or a review because a tool is missing.
 
-| Skill says | Claude Code | Codex | OpenCode | Fallback |
-|---|---|---|---|---|
-| Ask the user (gates, mode pick) | `AskUserQuestion` | `request_user_input` | `question` | Ask in chat with numbered options; wait |
-| Track phases / tasks | `TaskCreate` / `TaskUpdate` | `update_plan` | `todowrite` | Checklist in the spec file |
-| Team for the trace | `TeamCreate` | — | — | Skip; the spec, PR comments and `docs/solutions/` are the trace |
-| Spawn a named agent (`context-engineering:bug-hunter`, …) | `Task` with `subagent_type` | `spawn_agent` | `task` | Reviewers and researchers: run it yourself, using the agent file as instructions. **Verifiers: never** (see below) |
-| Spawn the live verifier (`/pr-loop` 7.2) | `Task` (general-purpose) | `spawn_agent` | `task` | **None.** See below |
-| Message a teammate / shutdown | `SendMessage` | `send_input` / `close_agent` | — | Skip |
-| Load another skill (`/pr-loop`, `/review`) | `Skill` | Open its `SKILL.md` | `skill` | Read `skills/<name>/SKILL.md` and follow it |
+| Skill says | Claude Code | Codex | OpenCode | Antigravity | Fallback |
+|---|---|---|---|---|---|
+| Ask the user (gates, mode pick) | `AskUserQuestion` | `request_user_input` | `question` | `ask_question` | Ask in chat with numbered options; wait |
+| Track phases / tasks | `TaskCreate` / `TaskUpdate` | `update_plan` | `todowrite` | `update_steps` | Checklist in the spec file |
+| Team for the trace | `TeamCreate` | — | — | — | Skip; the spec, PR comments and `docs/solutions/` are the trace |
+| Spawn a named agent (`context-engineering:bug-hunter`, …) | `Task` with `subagent_type` | `spawn_agent` | `task` | `invoke_subagent` (`self` / `research`) | Reviewers and researchers: run it yourself, using the agent file as instructions. **Verifiers: never** (see below) |
+| Spawn the live verifier (`/pr-loop` 7.2) | `Task` (general-purpose) | `spawn_agent` | `task` | `invoke_subagent` (`self`) | **None.** See below |
+| Message a teammate / shutdown | `SendMessage` | `send_input` / `close_agent` | — | `send_message` / `manage_subagents` | Skip |
+| Load another skill (`/pr-loop`, `/review`) | `Skill` | Open its `SKILL.md` | `skill` | `read_file` on its `SKILL.md` | Read `skills/<name>/SKILL.md` and follow it |
 
 ## Named Agents Off Claude
 
