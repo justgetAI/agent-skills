@@ -44,7 +44,7 @@ git push -u origin HEAD
 gh pr create --base "$base" --title "<type>(<scope>): <summary>" --body-file <body>
 ```
 
-Open a real PR, not a draft, so review bots run. If `gh pr create` fails on the GraphQL rate limit, use REST: `gh api repos/{owner}/{repo}/pulls -f title=... -f head=... -f base="$base" -F body=@<body>`.
+Open a real PR, not a draft, so review bots run. If `gh pr create` fails on the GraphQL rate limit, use REST: `gh api repos/{owner}/{repo}/pulls -f title=... -f head=<branch> -f base="$base" -F body=@<body>` (`head=<owner>:<branch>` when the branch is on a fork).
 
 **Title** follows the repo's convention (check recent merged PRs) and says why the change matters, since it usually becomes the merge message:
 
@@ -64,7 +64,7 @@ No AI attribution in commits or the PR body.
 
 Review bots post comments, not checks — wait for both.
 
-**One watcher per PR, never a hand-written loop.** No `sleep` or polling scripts. Use the host's PR watch tool when it has one ("Watch a PR" in [harness-tools.md](../../references/harness-tools.md)): handle what's already there, start the watch, end your turn. Stop the watch before handing off, blocking, or asking the user anything. Without one, `gh pr checks <n> --watch` is the single wait. A wake that needs no action ends the turn silently; never post "still waiting".
+**One watcher per PR, never a hand-written loop.** No `sleep` or polling scripts. Use the host's PR watch tool when it has one ("Watch a PR" in [harness-tools.md](../../references/harness-tools.md)): handle what's already there, start the watch, end your turn. Stop the watch before handing off, blocking, or asking the user anything. Without one, `gh pr checks <n> --watch` is the single wait for CI; then check bot comments once, and once more 15 minutes after the head push if a blocking bot is still missing. A wake that needs no action ends the turn silently; never post "still waiting".
 
 ```bash
 gh pr checks <n> --watch                                   # CI (only when the host has no PR watch)
@@ -104,9 +104,9 @@ Push real fixes to the SAME branch, then return to 6.2.
 
 **Budget: 3 bot rounds** (5 if the PR touches auth, payments, secrets, or carries a security label). Budget spent with real findings open → stop and ask the user. This is separate from `/lets-ship`'s 2 internal review iterations.
 
-**Keep it small.** Prove each fix before pushing. Prefer deleting or narrowing code to adding it, and keep a new test only if it clears the repo's bar. Check `git diff --shortstat origin/$base...HEAD` after each round: if review fixes grow the PR meaningfully, stop and check with the user.
+**Keep it small.** Prove each fix before pushing. Prefer deleting or narrowing code to adding it, and keep a new test only if it clears the repo's bar. Note `git diff --shortstat origin/$base...HEAD` when the PR opens and compare after each round: if review fixes grow the PR meaningfully, stop and check with the user.
 
-**Stay on the base.** `git fetch` before calling the PR ready. Rebase if it is `BEHIND` or `DIRTY`, or if new base commits touch this PR's files, then push with `--force-with-lease` and re-verify. If another PR makes this one obsolete, stop the watch, report it and ask before closing.
+**Stay on the base.** `git fetch` before calling the PR ready. Rebase if it is `BEHIND` or `DIRTY`, or if new base commits touch this PR's files, then push with a lease on the SHA you rebased from (`pre=$(git rev-parse HEAD)` before the rebase, then `git push --force-with-lease="<branch>:$pre" origin HEAD:<branch>`) and re-verify. If another PR makes this one obsolete, stop the watch, report it and ask before closing.
 
 **Pushback on an open PR.** If the user disagrees with, questions or asks to change an open PR, convert it to draft first (`gh pr ready --undo`) and make sure auto-merge is off, then investigate. Mark it ready again (`gh pr ready`) only once the change is pushed, so CI and bots run on it.
 
@@ -153,7 +153,7 @@ Empty or "should work" report = `FAIL`. Redispatch once, then surface to the use
    - **Tests carried out** — every test from all phases, with real results
    - **Summary of changes** — brief
    - **Files touched** — each file + one-line purpose
-4. **Merge PR is clean.** For `base` = `dev`, open the release PR and run 6.2 on it. Checks pass and review bots have posted. Any real finding on the release PR → stop. Don't fix on the release branch. Either way, `mergeStateStatus` must not be BEHIND or DIRTY, and `headRefOid` must equal `verified_sha`.
+4. **Merge PR is clean.** For `base` = `dev`, open the release PR and run 6.2 on it. Checks pass and blocking review bots have posted (6.2). If an advisory bot is visibly still reviewing that head, wait for it once, up to 15 min, before a yolo merge; its real findings count. Any real finding on the release PR → stop. Don't fix on the release branch. Either way, `mergeStateStatus` must not be BEHIND or DIRTY, and `headRefOid` must equal `verified_sha`.
 5. **Explicit user approval** after the report. **Waived in yolo only.**
 
 `base` = `dev`:

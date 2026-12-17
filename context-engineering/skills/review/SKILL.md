@@ -16,7 +16,7 @@ Get feedback from multiple perspectives before shipping. Reviewers are spawned a
 
 **If empty:** Review current branch changes against the resolved review base (see Phase 1).
 
-**`--council`:** after Phase 4, also run [`/council`](../council/SKILL.md) on the same base — three models from three providers. Passing the flag is the explicit ask to use other providers. Without it, every reviewer runs on this host's own models.
+**`--council`:** in Phase 2, also send round 1 of [`/council`](../council/SKILL.md) (three models from three providers, same base, review only). Their findings go through Phase 3 and Phase 4 like any reviewer's, and the Phase 5 gate decides what happens next. Further council rounds run only when fixing, and count against the caller's fix budget (2 iterations inside `/lets-ship`). Passing the flag is the explicit ask to use other providers. Without it, every reviewer runs on this host's own models.
 
 ## Reviewer Rules
 
@@ -254,7 +254,7 @@ Wait for all reviewers and verifiers. Then present:
 3. **Discuss** — Clarify specific feedback
 4. **Get more eyes** — Add another reviewer perspective, or run `/council` for three other-provider models
 
-**Fixing:** make the smallest fix for each confirmed finding and prove it. Then compare `git diff --shortstat $merge_base` with the size before review: if review fixes grew the change meaningfully, stop and check with the user before another round. Never add tests or helpers just to clear a nit.
+**Fixing:** note `git diff --shortstat $merge_base` before the first fix. Make the smallest fix for each confirmed finding and prove it. Then compare the shortstat with that starting size: if review fixes grew the change meaningfully, stop and check with the user before another round. Never add tests or helpers just to clear a nit.
 
 ---
 

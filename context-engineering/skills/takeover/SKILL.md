@@ -29,7 +29,7 @@ Read the source PR, branch or thread, including review findings and the user's l
 
 ## 4. Modernize and Finish
 
-Run [`/modernize`](../modernize/SKILL.md) against the intended base. Rework what's needed to finish the *same* goal, nothing more. Simplify where you can without dropping intended behavior. Re-check the source PR before you file: it may have moved on while you worked.
+Run [`/modernize`](../modernize/SKILL.md) on **your new branch** against the intended base, never on the original PR number: the original branch is not yours to push. Rework what's needed to finish the *same* goal, nothing more. Simplify where you can without dropping intended behavior. Re-check the source PR before you file: it may have moved on while you worked.
 
 ## 5. Verify for Real
 

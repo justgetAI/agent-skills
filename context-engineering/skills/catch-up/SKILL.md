@@ -34,12 +34,12 @@ Pick **DROP** only when the evidence is clear. Borderline → **CONTINUE**.
 
 1. **Close** this work's open PRs and the issues it opened that are now obsolete, each with a one-line reason. If closing in favor of a teammate's *open* PR, leave the shared issue open for their PR to close.
 2. **Notify** the teammate in that case: a comment on their PR linking ours, saying it was closed in favor of theirs, and asking them to tell the user directly if theirs won't merge.
-3. **Clean up** what this work started — dev servers, watchers, tunnels, preview processes, temp databases and branches — **only by a recorded handle**: a task ID, a PID whose command line you checked, an exact DB or branch name. Never by port, process name or pattern. Leave shared data, anything you can't tie to this work, and the user's uncommitted edits alone, and list them. Stop any PR watch (see [harness-tools.md](../../references/harness-tools.md)).
+3. **Clean up** what this work started — dev servers, watchers, tunnels, preview processes, temp databases and branches — **only by a recorded handle**: a task ID, a PID whose command line you checked, an exact DB or branch name. Never by port, process name or pattern. Delete a Git branch only if its tip is on the remote or in the closed PR; never one with local-only commits. Leave shared data, anything you can't tie to this work, and the user's uncommitted edits alone, and list them. Stop any PR watch (see [harness-tools.md](../../references/harness-tools.md)).
 4. **Settle** the thread if the harness supports it, as the last tool call, then post a short receipt. If any close, comment or cleanup failed, report the blocker and leave the thread open.
 
 ## 2B. CONTINUE — Modernize, then ELI5
 
-1. **Modernize** with [`/modernize`](../modernize/SKILL.md). With no PR yet, rebase a clean local branch onto the latest base and leave uncommitted edits alone. If it returns REWORK, don't push; put the smallest rewrite in the summary.
+1. **Modernize** with [`/modernize`](../modernize/SKILL.md), pushing only to this work's own branch. A teammate's PR is assess-and-report only; suggest `/takeover` if the user wants it finished. With no PR yet, rebase a clean local branch onto the latest base and leave uncommitted edits alone. If it returns REWORK, don't push; put the smallest rewrite in the summary.
 2. **ELI5.** Plain English the user can scan in 15 seconds. No commit logs, no diff play-by-play:
    - **What this is:** one sentence on the problem and why it still matters.
    - **Where it's at:** PR or issue link, what's built, rebase status, live CI and review state.

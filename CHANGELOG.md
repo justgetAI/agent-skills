@@ -23,8 +23,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 PR workflows adapted from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) (MIT, © 2026 Theo Browne), rewritten for this plugin's ship modes and dev-first flow.
 
 ### Added
-- `council`: three flagship models from three providers review the same diff in rounds, scored out of 10, until all approve. 3 rounds (5 for security-sensitive changes); stops if review fixes grow the PR. Posts a score table in the PR description.
-- `modernize`: rebases an old PR and picks MODERNIZE, REWORK or CLOSE before pushing, using `git range-diff` and a lease on the pre-rebase SHA.
+- `council`: three flagship models from three providers review the same diff in rounds, scored out of 10, until all approve. 3 rounds (5 for security-sensitive changes); stops if review fixes grow the PR. Posts a score table as one agent PR comment, keeping PR bodies free of AI attribution. `review --council` adds its first round to the normal reviewers.
+- `modernize`: rebases an old PR and picks MODERNIZE, REWORK or CLOSE before pushing, using `git range-diff` and a lease on the pre-rebase SHA. Pushes only to branches you may rewrite; other people's and fork PRs are report-only.
 - `catch-up`: checks whether old work is still needed, then drops it (close, notify, clean up by recorded handle only) or modernizes it and gives a 15-second summary.
 - `takeover`: finishes someone else's PR, branch or thread on a new branch and keeps the original authors' credit.
 - `references/harness-tools.md`: rows for watching a PR, delegating to another provider's model, and settling a thread.

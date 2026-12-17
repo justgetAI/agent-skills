@@ -19,7 +19,7 @@ Spawning them: see "Delegate to another provider's model" in [harness-tools.md](
 ## Before Round 1
 
 1. Address open PR comments, fix known issues, run the repo's checks. Skip fixes to code that is about to be replaced.
-2. Record the base: `git fetch origin && base_sha=$(git merge-base HEAD origin/<base>)` (base from [review-base.md](../../references/review-base.md)). Note `git diff --shortstat $base_sha` as the starting size.
+2. Record the base: `git fetch origin`, resolve `$base` with [review-base.md](../../references/review-base.md) (it already includes `origin/`), then `base_sha=$(git merge-base HEAD "$base")`. Note `git diff --shortstat $base_sha` as the starting size.
 3. Keep unrelated changes in `git status --short` out of scope. If they overlap the diff, stop and ask.
 
 ## The Brief
@@ -65,11 +65,11 @@ Next round only if a blocker or `should` is open, or behavior code changed since
 - After each round re-run checks and `git diff --shortstat $base_sha`. **If review fixes grow the PR meaningfully, stop and check with the user.** Never add tests or helpers to chase nits or a higher score.
 - Out of rounds or stuck: summarize each side in 2–3 lines and let the user decide. Hitting the limit is not approval.
 
-Don't push during the loop. Push after approval only if asked, or when the calling skill (`/lets-ship`, `/pr-loop`) owns the push.
+Don't push during the loop. Push after approval only if asked, or when called from a skill that owns the push.
 
 ## Report
 
-Post the result in the thread. If a PR is open, edit the PR description (don't add a comment) and append:
+Post the result in the thread. If a PR is open, also post it as one agent PR comment (format and footer: `/pr-loop` 6.3), not in the PR description, which carries no AI attribution. Edit that same comment on later council runs rather than adding new ones:
 
 ```markdown
 ## Council review

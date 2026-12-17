@@ -13,19 +13,22 @@ Adapted from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) `modernize` (MI
 ## Guardrails
 
 - Work in a disposable worktree if the current checkout is dirty or in use.
-- Running `/modernize` allows rebasing the PR branch and pushing it with `git push --force-with-lease=<branch>:<pre-rebase-sha>`. Nothing else: never merge, close, retarget, or post a PR comment unless asked. Comments follow the `/pr-loop` 6.3 format.
+- **Push only to a branch you may rewrite:** one this session or the user created, or one the user explicitly named for this. Someone else's PR (a teammate's, or one you are taking over) is read-only: assess it and report, but don't push. If the PR's head lives on a fork (`gh pr view <n> --json isCrossRepository`), stop after the report.
+- Running `/modernize` allows the rebase and a lease push against the pre-rebase SHA (step 2). Nothing else: never merge, close, retarget, or post a PR comment unless asked. Comments follow the `/pr-loop` 6.3 format.
 
 ## 1. Read Intent and Drift
 
 ```bash
 git fetch origin
-pre_rebase_sha=$(gh pr view <n> --json headRefOid -q .headRefOid)
-base=$(gh pr view <n> --json baseRefName -q .baseRefName)
+gh pr checkout <n>                                  # fetches the head, fork or not
+head_ref=$(gh pr view <n> --json headRefName -q .headRefName)
+base=$(gh pr view <n> --json baseRefName -q .baseRefName)   # bare name, e.g. dev
+pre_rebase_sha=$(git rev-parse HEAD)
 old_base=$(git merge-base "origin/$base" "$pre_rebase_sha")
-git log --oneline "$old_base..origin/$base"   # what landed on base since divergence
+git log --oneline "$old_base..origin/$base"         # what landed on base since divergence
 ```
 
-For a branch with no PR, use its tip and resolve `base` with [review-base.md](../../references/review-base.md).
+For a branch with no PR, check it out, set `head_ref` to its name, and resolve `base` with [review-base.md](../../references/review-base.md), then strip the `origin/` prefix it adds.
 
 Read the PR's goal, reviews and full diff. Then read the commits and the merged or open PRs on `base` since the branches diverged, and answer:
 
@@ -38,7 +41,7 @@ Read the PR's goal, reviews and full diff. Then read the commits and the merged 
 
 | Disposition | When | Do |
 |---|---|---|
-| **MODERNIZE** | Goal and shape still fit | Rebase onto `origin/$base`. Resolve conflicts to keep the PR's intent *and* the newer invariants; if a conflict reveals an architecture clash, switch to REWORK. Check `git range-diff "$old_base..$pre_rebase_sha" "origin/$base..HEAD"` and the final diff, run focused checks for the touched area, then push with the lease above. |
+| **MODERNIZE** | Goal and shape still fit | Rebase onto `origin/$base`. Resolve conflicts to keep the PR's intent *and* the newer invariants; if a conflict reveals an architecture clash, switch to REWORK. Check `git range-diff "$old_base..$pre_rebase_sha" "origin/$base..HEAD"` and the final diff, run focused checks for the touched area, then, if the guardrails allow, `git push --force-with-lease="$head_ref:$pre_rebase_sha" origin "HEAD:$head_ref"`. |
 | **REWORK** | Goal holds, but a mechanical rebase keeps the wrong design | Describe the smallest rewrite and stop before pushing, unless the user asked for the rework. |
 | **CLOSE** | Superseded, obsolete or not worth the cost | Cite the concrete evidence (the PR or commit that replaced it) and stop. Don't rebase or close without permission. |
 
