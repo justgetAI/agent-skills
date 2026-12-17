@@ -41,9 +41,22 @@ Read the PR's goal, reviews and full diff. Then read the commits and the merged 
 
 | Disposition | When | Do |
 |---|---|---|
-| **MODERNIZE** | Goal and shape still fit | Rebase onto `origin/$base`. Resolve conflicts to keep the PR's intent *and* the newer invariants; if a conflict reveals an architecture clash, switch to REWORK. Check `git range-diff "$old_base..$pre_rebase_sha" "origin/$base..HEAD"` and the final diff, run focused checks for the touched area, then, if the guardrails allow, `git push --force-with-lease="$head_ref:$pre_rebase_sha" origin "HEAD:$head_ref"`. |
+| **MODERNIZE** | Goal and shape still fit | Rebase onto `origin/$base`. Resolve conflicts to keep the PR's intent *and* the newer invariants; if a conflict reveals an architecture clash, switch to REWORK. Check `git range-diff "$old_base..$pre_rebase_sha" "origin/$base..HEAD"` and the final diff, run focused checks for the touched area, then, if the guardrails allow, push (below). |
 | **REWORK** | Goal holds, but a mechanical rebase keeps the wrong design | Describe the smallest rewrite and stop before pushing, unless the user asked for the rework. |
 | **CLOSE** | Superseded, obsolete or not worth the cost | Cite the concrete evidence (the PR or commit that replaced it) and stop. Don't rebase or close without permission. |
+
+**Pushing a MODERNIZE.** Lease on the SHA you started from, never a plain `--force`:
+
+```bash
+remote_sha=$(git ls-remote origin "refs/heads/$head_ref" | cut -f1)
+if [ -n "$remote_sha" ]; then
+  # Remote moved since step 1 (someone pushed, or local had unpushed commits): stop and re-run step 1.
+  [ "$remote_sha" = "$pre_rebase_sha" ] || { echo "remote moved; re-run step 1"; exit 1; }
+  git push --force-with-lease="$head_ref:$pre_rebase_sha" origin "HEAD:$head_ref"
+else
+  git push -u origin "HEAD:$head_ref"   # never pushed yet: nothing to overwrite
+fi
+```
 
 ## 3. Report
 
