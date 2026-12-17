@@ -5,12 +5,12 @@
 **Ship features with coding agents: spec to verified main merge, with learnings that make the next change easier.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/context--engineering-3.4.0-black.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/context--engineering-3.5.0-black.svg)](CHANGELOG.md)
 [![Hosts](https://img.shields.io/badge/hosts-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20OpenCode-black.svg)](#install)
 
 </div>
 
-The flagship is **context-engineering**, a plugin of 10 skills that runs the whole loop. It researches the codebase and past learnings, writes a spec, builds it, reviews it with several adversarially verified reviewers, and captures what it learned. Then it ships: it opens the PR, babysits the review bots, merges to dev, live-tests in a real environment and gates the main merge.
+The flagship is **context-engineering**, a plugin of 14 skills that runs the whole loop. It researches the codebase and past learnings, writes a spec, builds it, reviews it with several adversarially verified reviewers, and captures what it learned. Then it ships: it opens the PR, babysits the review bots, merges to dev, live-tests in a real environment and gates the main merge.
 
 It runs on Claude Code, Codex and OpenCode from one set of skill files, and on any agent that reads [Agent Skills](https://agentskills.io/).
 
@@ -83,7 +83,7 @@ Already have a built branch? Run `/pr-loop` to go from PR to main.
 | 7. Live verify | `pr-loop` | Merges to dev; a fresh agent tests the real behavior and posts a verdict with the SHA |
 | 8. Main merge | `pr-loop` | Report, approval (unless yolo), SHA re-check, merge commit |
 
-Around the loop: `status` (where things stand), `audit` (document an existing codebase), `compound-refresh` (prune stale learnings).
+Around the loop: `status` (where things stand), `audit` (document an existing codebase), `compound-refresh` (prune stale learnings), `council` (three-provider review in rounds), `modernize` (rebase an old PR and decide if it should still exist), `catch-up` (resume or drop old work), `takeover` (finish inherited work and keep its credit).
 
 ## Other Skills
 

@@ -18,6 +18,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - The prompt-engineering plugin's `SKILL.md` was a link pointing outside the plugin.
 - `.cursor/skills/marketing-copy` pointed at a missing folder; it is now `marketing`.
 
+## [3.5.0] - 2026-12-17
+
+PR workflows adapted from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) (MIT, © 2026 Theo Browne), rewritten for this plugin's ship modes and dev-first flow.
+
+### Added
+- `council`: three flagship models from three providers review the same diff in rounds, scored out of 10, until all approve. 3 rounds (5 for security-sensitive changes); stops if review fixes grow the PR. Posts a score table in the PR description.
+- `modernize`: rebases an old PR and picks MODERNIZE, REWORK or CLOSE before pushing, using `git range-diff` and a lease on the pre-rebase SHA.
+- `catch-up`: checks whether old work is still needed, then drops it (close, notify, clean up by recorded handle only) or modernizes it and gives a 15-second summary.
+- `takeover`: finishes someone else's PR, branch or thread on a new branch and keeps the original authors' credit.
+- `references/harness-tools.md`: rows for watching a PR, delegating to another provider's model, and settling a thread.
+
+### Changed
+- `pr-loop` 6.1: checks for an existing PR, reads the diff and scans for secrets before filing; titles say why the change matters; body adds a Verification section (`Tests kept: none` allowed with proof); REST fallback when GraphQL is rate-limited.
+- `pr-loop` 6.2: one PR watcher instead of polling loops; CodeRabbit and limit-notice-only bots are advisory and never hold the loop; REST fallback on rate limits.
+- `pr-loop` 6.3–6.4: agent comments lead with the conclusion, get a secrets check, and threads resolve only after the reply posts; stop if review fixes grow the PR; rebase when base commits touch the PR; convert to draft when the user pushes back. New red flags, including never `--admin`.
+- `review`: shared reviewer rules with blocker/should/nit severity, a scope-growth stop when fixing, and `--council`.
+
 ## [3.4.0] - 2026-10-28
 
 ### Added

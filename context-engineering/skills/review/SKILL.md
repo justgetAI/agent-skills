@@ -1,7 +1,7 @@
 ---
 name: review
 description: Multi-agent code review — spawns reviewers as team members for full traceability
-argument-hint: "[spec path or empty for current branch changes]"
+argument-hint: "[spec path or empty for current branch changes] [--council]"
 ---
 
 # review — Multi-Agent Code Review
@@ -10,11 +10,27 @@ Get feedback from multiple perspectives before shipping. Reviewers are spawned a
 
 ## Determine Scope
 
-<spec_path>$ARGUMENTS</spec_path>
+<arguments>$ARGUMENTS</arguments>
 
-**If spec provided:** Review against spec acceptance criteria
+**If a spec path is given:** Review against spec acceptance criteria
 
 **If empty:** Review current branch changes against the resolved review base (see Phase 1).
+
+**`--council`:** after Phase 4, also run [`/council`](../council/SKILL.md) on the same base — three models from three providers. Passing the flag is the explicit ask to use other providers. Without it, every reviewer runs on this host's own models.
+
+## Reviewer Rules
+
+Append this block to every reviewer prompt in Phase 2:
+
+```
+Read the surrounding code, not just the diff. Find real bugs, broken callers, and mismatches with intent.
+Skip style unless it hides a bug. Favor the smallest fix; flag unneeded code, guards, or low-value tests (say delete, trim, or fold).
+Don't ask for tests on rare edge cases, UI polish, or nits. Ask for a test only if you name the realistic regression and why existing checks miss it.
+Tag each finding: blocker (intent is broken) | should (a real bug callers will hit) | nit (everything else).
+Format: S1 [blocker|should|nit] <file>:<line> <issue>. Fix: <suggestion>
+```
+
+In Phase 4, `blocker` maps to Must Fix, `should` to Should Fix and `nit` to Consider. Re-grade severity yourself: rare edge cases, other code paths and bare "add a test" asks are Consider, whatever the label says.
 
 ---
 
@@ -236,7 +252,9 @@ Wait for all reviewers and verifiers. Then present:
 1. **Fix issues** — Address feedback, re-run review
 2. **Ship as-is** — Proceed to compound
 3. **Discuss** — Clarify specific feedback
-4. **Get more eyes** — Add another reviewer perspective
+4. **Get more eyes** — Add another reviewer perspective, or run `/council` for three other-provider models
+
+**Fixing:** make the smallest fix for each confirmed finding and prove it. Then compare `git diff --shortstat $merge_base` with the size before review: if review fixes grew the change meaningfully, stop and check with the user before another round. Never add tests or helpers just to clear a nit.
 
 ---
 

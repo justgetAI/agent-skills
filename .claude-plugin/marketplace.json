@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "AI coding agent tools by justgetAI",
-    "version": "3.4.0"
+    "version": "3.5.0"
   },
   "plugins": [
     {
       "name": "context-engineering",
       "source": "./context-engineering",
       "description": "Spec-driven shipping for coding agents: research, plan, build, review, PR loop, verified main merge (full-stop, auto, yolo)",
-      "version": "3.4.0",
+      "version": "3.5.0",
       "category": "workflow",
       "tags": [
         "context",

@@ -33,24 +33,50 @@ Two paths, fixed by `base`. Any other resolved base (e.g. `CE_REVIEW_BASE=origin
 
 ### 6.1 Open PR
 
+Before filing:
+
+- **One PR per branch.** `gh pr list --head "$(git branch --show-current)" --state open` — if one exists, update it instead.
+- **Diff matches the goal.** Read `git diff origin/$base...HEAD` yourself; nothing unrelated rides along.
+- **No secrets or private details** in the title, body, quotes or attachments.
+
 ```bash
 git push -u origin HEAD
 gh pr create --base "$base" --title "<type>(<scope>): <summary>" --body-file <body>
 ```
 
-Body, problem-first: **Problem** (what is broken or missing, why it matters) → **Change** (what this PR does) → **Env / migration steps** (or "none"). No AI attribution in commits or the PR body.
+Open a real PR, not a draft, so review bots run. If `gh pr create` fails on the GraphQL rate limit, use REST: `gh api repos/{owner}/{repo}/pulls -f title=... -f head=... -f base="$base" -F body=@<body>`.
+
+**Title** follows the repo's convention (check recent merged PRs) and says why the change matters, since it usually becomes the merge message:
+
+> ❌ `perf(server): negotiate permessage-deflate on the websocket`
+> ✅ `perf(server): cut websocket frame size by 70%+ with compression`
+
+**Body**, problem-first, in plain words from the user's original ask — never an implementation inventory:
+
+1. **Problem** — what is broken or missing, and why it matters.
+2. **Change** — what this PR does, briefly.
+3. **Verification** — how you proved it: repro output before and after, the scenario run, captures. When no permanent test cleared the repo's bar, write `Tests kept: none` and show the proof.
+4. **Env / migration steps** — or "none".
+
+No AI attribution in commits or the PR body.
 
 ### 6.2 Wait for Bots
 
 Review bots post comments, not checks — wait for both.
 
+**One watcher per PR, never a hand-written loop.** No `sleep` or polling scripts. Use the host's PR watch tool when it has one ("Watch a PR" in [harness-tools.md](../../references/harness-tools.md)): handle what's already there, start the watch, end your turn. Stop the watch before handing off, blocking, or asking the user anything. Without one, `gh pr checks <n> --watch` is the single wait. A wake that needs no action ends the turn silently; never post "still waiting".
+
 ```bash
-gh pr checks <n> --watch                                   # CI
+gh pr checks <n> --watch                                   # CI (only when the host has no PR watch)
 gh pr view <n> --json comments,reviews                     # top-level + review bodies
 gh api repos/{owner}/{repo}/pulls/<n>/comments             # inline comments (top-level misses these)
 ```
 
-Done = all checks concluded AND each review bot the repo uses has posted on the current head (or the repo has none — verify, don't assume). Not done by 15 min: check once more, then tell the user what is still pending instead of looping.
+Done = all checks concluded AND each blocking review bot the repo uses has posted on the current head (or the repo has none — verify, don't assume). **Advisory bots never hold the loop:** CodeRabbit by default, and any bot whose only post on the head is a rate-limit or review-limit notice. Fix real bugs they catch, but don't wait for them. Not done by 15 min: check once more, then tell the user what is still pending instead of looping.
+
+**Rate limits.** If `gh` fails on GraphQL, check `gh api rate_limit --jq .resources.graphql` and switch to REST (`gh api repos/{owner}/{repo}/pulls/<n>`, `.../commits/<sha>/check-runs`) until it resets.
+
+If the repo has `.macroscope/check-run-agents/*.md` (or similar bot instructions), read them before replying to that bot.
 
 ### 6.3 Triage Findings
 
@@ -60,17 +86,29 @@ Done = all checks concluded AND each review bot the repo uses has posted on the 
 - **Written dismissals.** Every declined finding gets a one-line reply: why, with evidence.
 - **Fight scope creep.** Out-of-scope findings → separate task or PR, noted on the thread. Not this branch.
 
-Agent-posted PR comments (dismissals, verdicts) end with a callout footer:
+**Agent-posted PR comments** (replies, dismissals, verdicts, handoffs):
+
+- Lead with the conclusion. Cite the code, check or reproduction. Separate verified facts from judgment. No filler, canned thanks or status narration.
+- Check the whole comment, quotes and attachments included, for secrets and private details.
+- End with this footer, using the human-readable model name the harness reports (the harness name alone if it reports none; never guess another model's name):
 
 ```
 — <model> via <harness> (agent comment)
 ```
+
+- After posting, confirm GitHub returned the comment or review URL. **Resolve a review thread only after its reply posted.**
 
 ### 6.4 Fix Loop
 
 Push real fixes to the SAME branch, then return to 6.2.
 
 **Budget: 3 bot rounds** (5 if the PR touches auth, payments, secrets, or carries a security label). Budget spent with real findings open → stop and ask the user. This is separate from `/lets-ship`'s 2 internal review iterations.
+
+**Keep it small.** Prove each fix before pushing. Prefer deleting or narrowing code to adding it, and keep a new test only if it clears the repo's bar. Check `git diff --shortstat origin/$base...HEAD` after each round: if review fixes grow the PR meaningfully, stop and check with the user.
+
+**Stay on the base.** `git fetch` before calling the PR ready. Rebase if it is `BEHIND` or `DIRTY`, or if new base commits touch this PR's files, then push with `--force-with-lease` and re-verify. If another PR makes this one obsolete, stop the watch, report it and ask before closing.
+
+**Pushback on an open PR.** If the user disagrees with, questions or asks to change an open PR, convert it to draft first (`gh pr ready --undo`) and make sure auto-merge is off, then investigate. Mark it ready again (`gh pr ready`) only once the change is pushed, so CI and bots run on it.
 
 Record the reviewed head once the loop settles: `reviewed_sha=$(gh pr view <n> --json headRefOid -q .headRefOid)`.
 
@@ -140,4 +178,7 @@ git checkout dev && git pull --ff-only   # repo ends on dev
 - "auto is on, I'll merge main too" → only yolo merges main. auto stops ready for main.
 - "yolo, so skip the SHA check" → yolo waives approval, never the checks.
 - "The bot said so" → verify against the source first.
+- "Still waiting on CodeRabbit" → it's advisory. Fix what it found; don't wait on it.
+- "I'll sleep 60 and check again" → one watcher per PR (6.2), never a polling loop.
+- "Branch protection is in the way, use `--admin`" → never. Stop and ask.
 - Merged main and moved on → repo must end on dev (or the default branch when there is no dev).
