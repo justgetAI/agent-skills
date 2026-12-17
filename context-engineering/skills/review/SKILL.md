@@ -30,7 +30,7 @@ Tag each finding: blocker (intent is broken) | should (a real bug callers will h
 Format: S1 [blocker|should|nit] <file>:<line> <issue>. Fix: <suggestion>
 ```
 
-In Phase 4, `blocker` maps to Must Fix, `should` to Should Fix and `nit` to Consider. Re-grade severity yourself: rare edge cases, other code paths and bare "add a test" asks are Consider, whatever the label says.
+In Phase 4, `blocker` maps to Must Fix, `should` to Should Fix and `nit` to Consider. Re-grade severity by impact: low-impact rare edge cases, other code paths and bare "add a test" asks are Consider, whatever the label says. A real defect that loses data, breaks auth or permissions, or corrupts state stays Must Fix (and goes through Phase 3) however rarely it fires.
 
 ---
 

@@ -29,7 +29,9 @@ Read the source PR, branch or thread, including review findings and the user's l
 
 ## 4. Modernize and Finish
 
-Run [`/modernize`](../modernize/SKILL.md) on **your new branch** against the intended base, never on the original PR number: the original branch is not yours to push. Rework what's needed to finish the *same* goal, nothing more. Simplify where you can without dropping intended behavior. Re-check the source PR before you file: it may have moved on while you worked.
+**Keep the original target.** Record the original PR's base (`gh pr view <n> --json baseRefName`) and pass it to `/modernize` as the base. `/pr-loop` ships only to `dev` or the default branch: if the original base is one of those, run `/pr-loop` with `CE_REVIEW_BASE=origin/<that base>`; if it's anything else, stop and ask before rebasing.
+
+Run [`/modernize`](../modernize/SKILL.md) on **your new branch** with that base, never on the original PR number: the original branch is not yours to push. Rework what's needed to finish the *same* goal, nothing more. Simplify where you can without dropping intended behavior. Re-check the source PR before you file: it may have moved on while you worked.
 
 ## 5. Verify for Real
 

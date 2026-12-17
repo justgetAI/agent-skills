@@ -20,16 +20,17 @@ Spawning them: see "Delegate to another provider's model" in [harness-tools.md](
 
 1. Address open PR comments, fix known issues, run the repo's checks. Skip fixes to code that is about to be replaced.
 2. Record the base: `git fetch origin`, resolve `$base` with [review-base.md](../../references/review-base.md) (it already includes `origin/`), then `base_sha=$(git merge-base HEAD "$base")`. Note `git diff --shortstat $base_sha` as the starting size.
-3. Keep unrelated changes in `git status --short` out of scope. If they overlap the diff, stop and ask.
+3. Keep unrelated changes in `git status --short` out of scope. If they overlap the diff, stop and ask. The brief goes to other providers, so list the in-scope untracked files by path. If the worktree holds unrelated or private untracked files (notes, local config, `.env`), run the council from a clean worktree of the branch instead.
 
 ## The Brief
 
-Send all three the same brief, in parallel:
+Send every seated reviewer the same brief, in parallel:
 
 ```
 Review only. Do not edit, commit, push, comment on PRs, or start subagents.
 Repo: <abs path>
-Base: <base_sha> (run `git diff <base_sha>`; also read untracked files in `git status --short`)
+Base: <base_sha> (run `git diff <base_sha>`)
+In-scope untracked files: <paths, or none>. Read only these, the diff, and code it touches or calls.
 Intent: <1-2 sentences>
 Out of scope: <scope>
 Checks: <results; note anything missing or already failing>
@@ -49,15 +50,15 @@ S1 [blocker|should|nit] <file>:<line> <issue>. Fix: <suggestion>
 
 ## Running Rounds
 
-- Verify each finding against the code as results arrive, but **don't edit until all three finish the round**.
-- Re-grade severity yourself. Rare edge cases, other code paths and bare "add a test" asks are nits whatever they're labeled. A blocker you're about to act on and can't confirm by reading the code goes to `context-engineering:finding-verifier` with the claim only, as in `/review` Phase 3.
+- Verify each finding against the code as results arrive, but **don't edit until every seated reviewer finishes the round**.
+- Re-grade severity by impact. Low-impact rare edge cases, other code paths and bare "add a test" asks are nits whatever they're labeled. A real defect that loses data, breaks auth or permissions, or corrupts state stays a blocker however rarely it fires. A blocker you're about to act on and can't confirm by reading the code goes to `context-engineering:finding-verifier` with the claim only, as in `/review` Phase 3.
 - **Agree:** make the smallest fix (prefer deleting or narrowing over new helpers, caches or options) and prove it. Keep a new test only if it clears the repo's bar.
 - **Disagree:** answer with evidence (`file:line`, a test, output).
 - **Nit or out of scope:** decline in one line and note it as a follow-up.
 
 Next round only if a blocker or `should` is open, or behavior code changed since the last round. Send each reviewer the original brief, what you fixed or disputed (with evidence) and the diff since their last round. Ask them to check only open findings and changed code, and to mark each old ID `resolved` or `still open: <reason>`.
 
-**Done** when every reviewer approves with no open blocker or `should` (or reaches `N/10` when the user asked for `council N`).
+**Done** when every seated reviewer approves with no open blocker or `should` (or reaches `N/10` when the user asked for `council N`).
 
 ## Budget and Scope
 

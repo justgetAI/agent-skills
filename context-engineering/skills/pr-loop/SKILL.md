@@ -64,7 +64,7 @@ No AI attribution in commits or the PR body.
 
 Review bots post comments, not checks — wait for both.
 
-**One watcher per PR, never a hand-written loop.** No `sleep` or polling scripts. Use the host's PR watch tool when it has one ("Watch a PR" in [harness-tools.md](../../references/harness-tools.md)): handle what's already there, start the watch, end your turn. Stop the watch before handing off, blocking, or asking the user anything. Without one, `gh pr checks <n> --watch` is the single wait for CI; then check bot comments once, and once more 15 minutes after the head push if a blocking bot is still missing. A wake that needs no action ends the turn silently; never post "still waiting".
+**One watcher per PR, never a hand-written loop.** No `sleep` or polling scripts. Use the host's PR watch tool when it has one ("Watch a PR" in [harness-tools.md](../../references/harness-tools.md)): handle what's already there, start the watch, end your turn. Stop the watch before handing off, blocking, or asking the user anything. Without one, `gh pr checks <n> --watch` is the single wait for CI; then check bot comments once. If a blocking bot still hasn't posted on the head, don't wait: stop, tell the user which bot is pending on which SHA, and resume with `/pr-loop` when they come back. A wake that needs no action ends the turn silently; never post "still waiting".
 
 ```bash
 gh pr checks <n> --watch                                   # CI (only when the host has no PR watch)
@@ -72,7 +72,7 @@ gh pr view <n> --json comments,reviews                     # top-level + review 
 gh api repos/{owner}/{repo}/pulls/<n>/comments             # inline comments (top-level misses these)
 ```
 
-Done = all checks concluded AND each blocking review bot the repo uses has posted on the current head (or the repo has none — verify, don't assume). **Advisory bots never hold the loop:** CodeRabbit by default, and any bot whose only post on the head is a rate-limit or review-limit notice. Fix real bugs they catch, but don't wait for them. Not done by 15 min: check once more, then tell the user what is still pending instead of looping.
+Done = all checks concluded AND each blocking review bot the repo uses has posted on the current head (or the repo has none — verify, don't assume). **Required bots always block:** a bot behind a required status check or required review in branch protection, or named as required in the repo's docs. If one posts only a rate-limit or review-limit notice, report it as pending; the loop isn't done. **Advisory bots never hold the loop:** any bot that isn't required, including CodeRabbit by default and a non-required bot whose only post on the head is a limit notice. Fix real bugs they catch, but don't wait for them. Not done by 15 min: check once more, then tell the user what is still pending instead of looping.
 
 **Rate limits.** If `gh` fails on GraphQL, check `gh api rate_limit --jq .resources.graphql` and switch to REST (`gh api repos/{owner}/{repo}/pulls/<n>`, `.../commits/<sha>/check-runs`) until it resets.
 
@@ -106,9 +106,9 @@ Push real fixes to the SAME branch, then return to 6.2.
 
 **Keep it small.** Prove each fix before pushing. Prefer deleting or narrowing code to adding it, and keep a new test only if it clears the repo's bar. Note `git diff --shortstat origin/$base...HEAD` when the PR opens and compare after each round: if review fixes grow the PR meaningfully, stop and check with the user.
 
-**Stay on the base.** `git fetch` before calling the PR ready. Rebase if it is `BEHIND` or `DIRTY`, or if new base commits touch this PR's files, then push with a lease on the SHA you rebased from (`pre=$(git rev-parse HEAD)` before the rebase, then `git push --force-with-lease="<branch>:$pre" origin HEAD:<branch>`) and re-verify. If another PR makes this one obsolete, stop the watch, report it and ask before closing.
+**Stay on the base.** `git fetch` before calling the PR ready. Rebase if it is `BEHIND` or `DIRTY`, or if new base commits touch this PR's files, then push with a lease on the remote tip you fetched (`tip=$(git rev-parse origin/<branch>)` right after the fetch, then `git push --force-with-lease="<branch>:$tip" origin HEAD:<branch>`; local unpushed fixes go up with it) and re-verify. A refused push means someone else pushed: fetch and start over, never `--force`. If another PR makes this one obsolete, stop the watch, report it and ask before closing.
 
-**Pushback on an open PR.** If the user disagrees with, questions or asks to change an open PR, convert it to draft first (`gh pr ready --undo`) and make sure auto-merge is off, then investigate. Mark it ready again (`gh pr ready`) only once the change is pushed, so CI and bots run on it.
+**Pushback on an open PR.** If the user disagrees with, questions or asks to change an open PR, convert it to draft first (`gh pr ready --undo`) and make sure auto-merge is off, then investigate. Mark it ready again (`gh pr ready`) once the change is pushed, so CI and bots run on it, or straight away if you resolved the question and no change was needed.
 
 Record the reviewed head once the loop settles: `reviewed_sha=$(gh pr view <n> --json headRefOid -q .headRefOid)`.
 
@@ -153,7 +153,7 @@ Empty or "should work" report = `FAIL`. Redispatch once, then surface to the use
    - **Tests carried out** — every test from all phases, with real results
    - **Summary of changes** — brief
    - **Files touched** — each file + one-line purpose
-4. **Merge PR is clean.** For `base` = `dev`, open the release PR and run 6.2 on it. Checks pass and blocking review bots have posted (6.2). If an advisory bot is visibly still reviewing that head, wait for it once, up to 15 min, before a yolo merge; its real findings count. Any real finding on the release PR → stop. Don't fix on the release branch. Either way, `mergeStateStatus` must not be BEHIND or DIRTY, and `headRefOid` must equal `verified_sha`.
+4. **Merge PR is clean.** For `base` = `dev`, open the release PR and run 6.2 on it. Checks pass and blocking review bots have posted (6.2). If an advisory bot is visibly still reviewing that head, don't yolo merge yet: let the PR watch wake you when it posts (its real findings count), or, without a watch tool, stop and report it as pending. Any real finding on the release PR → stop. Don't fix on the release branch. Either way, `mergeStateStatus` must not be BEHIND or DIRTY, and `headRefOid` must equal `verified_sha`.
 5. **Explicit user approval** after the report. **Waived in yolo only.**
 
 `base` = `dev`:
