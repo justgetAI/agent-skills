@@ -109,9 +109,9 @@ Install any of them with `npx skills add justgetAI/agent-skills --skill <name>`,
 - `path` narrows a source to one folder. `npx skills` skips linked files but still reports success, so check that `SKILL.md` exists after every install.
 - `dropped` is removed wherever it is found.
 
-`node scripts/check-machine.mjs` reports what this machine is missing in each Claude profile, Codex and Antigravity. It changes nothing.
+`node scripts/check-machine.mjs` reports what this machine is missing in each Claude profile, Codex, Antigravity and Factory. It changes nothing.
 
-`node scripts/sync-antigravity-skills.mjs` symlinks shared (`~/.agents/skills`) and installed core plugin skills (`context-engineering`, `design-md`, `pstack`, `superpowers`, `context-mode`) into `~/.gemini/config/skills` for Antigravity.
+`node scripts/sync-antigravity-skills.mjs` symlinks shared (`~/.agents/skills`) and installed core plugin skills (`context-engineering`, `design-md`, `pstack`, `superpowers`, `context-mode`) into `~/.gemini/config/skills` for Antigravity. `node scripts/sync-factory-skills.mjs` does the same for Factory in `~/.factory/skills`, and never deletes a real skill folder you made there. Both take `--dry-run`.
 
 ## Upgrading
 

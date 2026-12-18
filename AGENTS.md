@@ -22,6 +22,8 @@ catalogue.json                      approved third-party skills, plugins and con
 scripts/check-catalogue.mjs         validates the catalogue (--online checks the sources)
 scripts/check-machine.mjs           reports what this machine is missing (read-only)
 scripts/sync-antigravity-skills.mjs symlinks shared & core plugin skills into ~/.gemini/config/skills
+scripts/sync-factory-skills.mjs     the same into ~/.factory/skills (keeps your own real skill folders)
+scripts/lib/sync-skills.mjs         shared logic for both sync scripts
 .agent/ .cursor/ .factory/ .windsurf/ skills/   symlinks into .agents/skills
 ```
 

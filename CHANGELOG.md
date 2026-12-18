@@ -29,6 +29,7 @@ PR workflows adapted from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) (M
 - `takeover`: finishes someone else's PR, branch or thread on a new branch and keeps the original authors' credit.
 - `references/harness-tools.md`: rows for watching a PR, delegating to another provider's model, and settling a thread.
 - `.factory/skills/`: one link per context-engineering skill (all 14), so Factory loads each as its own skill instead of only the top-level one.
+- `scripts/sync-factory-skills.mjs`: links shared and core plugin skills into `~/.factory/skills`, like the Antigravity sync. It never deletes a real skill folder there. `check-machine` now reports Factory too.
 
 ### Changed
 - `pr-loop` 6.1: checks for an existing PR, reads the diff and scans for secrets before filing; titles say why the change matters; body adds a Verification section (`Tests kept: none` allowed with proof); REST fallback when GraphQL is rate-limited.
