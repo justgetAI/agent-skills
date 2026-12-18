@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Reports what catalogue.json expects and this machine lacks, per Claude profile, Codex and Antigravity. Reads only.
+// Reports what catalogue.json expects and this machine lacks, per Claude profile, Codex, Antigravity and Factory. Reads only.
 import { execFileSync } from "node:child_process"
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs"
 import { homedir } from "node:os"
@@ -56,34 +56,39 @@ try {
   report("codex", "missing", ["codex executable not found"])
 }
 
-if (existsSync(join(home, ".gemini"))) {
-  const agyDir = join(home, ".gemini/config/skills")
-  report("antigravity", "missing", core.filter(n => !hasSkill(agyDir, n)))
-  report("antigravity", "not the shared copy", core.filter(n => hasSkill(agyDir, n) && hasSkill(shared, n) && realpathSync(join(agyDir, n)) !== realpathSync(join(shared, n))))
-  report("antigravity", "broken links", ls(agyDir).filter(n => lstatSync(join(agyDir, n)).isSymbolicLink() && !existsSync(join(agyDir, n))))
-  report("antigravity", "dropped but present", ls(agyDir).filter(isDropped))
-  const compareSemver = (a, b) => {
-    const pa = a.split(".").map(x => Number.parseInt(x, 10))
-    const pb = b.split(".").map(x => Number.parseInt(x, 10))
-    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-      const diff = (pa[i] || 0) - (pb[i] || 0)
-      if (diff !== 0) return diff
-    }
-    return a.localeCompare(b)
+// Harnesses fed by a sync script: Antigravity (sync-antigravity-skills.mjs) and Factory (sync-factory-skills.mjs).
+const compareSemver = (a, b) => {
+  const pa = a.split(".").map(x => Number.parseInt(x, 10))
+  const pb = b.split(".").map(x => Number.parseInt(x, 10))
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const diff = (pa[i] || 0) - (pb[i] || 0)
+    if (diff !== 0) return diff
   }
+  return a.localeCompare(b)
+}
+for (const [where, root, dir] of [
+  ["antigravity", ".gemini", ".gemini/config/skills"],
+  ["factory", ".factory", ".factory/skills"],
+]) {
+  if (!existsSync(join(home, root))) continue
+  const skillsDir = join(home, dir)
+  report(where, "missing", core.filter(n => !hasSkill(skillsDir, n)))
+  report(where, "not the shared copy", core.filter(n => hasSkill(skillsDir, n) && hasSkill(shared, n) && realpathSync(join(skillsDir, n)) !== realpathSync(join(shared, n))))
+  report(where, "broken links", ls(skillsDir).filter(n => lstatSync(join(skillsDir, n)).isSymbolicLink() && !existsSync(join(skillsDir, n))))
+  report(where, "dropped but present", ls(skillsDir).filter(isDropped))
   const missingPluginSkills = []
   for (const p of c.plugins) {
     if (p.scope !== "core" || !p.codex) continue
     const [pluginName, marketplace] = p.codex.plugin.split("@")
     const base = join(home, ".codex/plugins/cache", marketplace, pluginName)
     const versions = ls(base).filter(v => existsSync(join(base, v, "skills"))).sort(compareSemver)
-    const dir = versions.length ? join(base, versions.at(-1), "skills") : null
-    if (!dir) continue
-    for (const n of ls(dir)) {
-      if (!isDropped(n) && hasSkill(dir, n) && !hasSkill(agyDir, n)) missingPluginSkills.push(`${p.name}/${n}`)
+    const pluginDir = versions.length ? join(base, versions.at(-1), "skills") : null
+    if (!pluginDir) continue
+    for (const n of ls(pluginDir)) {
+      if (!isDropped(n) && hasSkill(pluginDir, n) && !hasSkill(skillsDir, n)) missingPluginSkills.push(`${p.name}/${n}`)
     }
   }
-  report("antigravity", "plugin skills missing", missingPluginSkills)
+  report(where, "plugin skills missing", missingPluginSkills)
 }
 
 console.log(problems ? `${problems} problems` : "ok")

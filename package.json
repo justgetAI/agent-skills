@@ -1,6 +1,6 @@
 {
   "name": "context-engineering",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "Spec-driven shipping for coding agents: research, plan, build, review, PR loop, verified main merge",
   "type": "module",
   "private": true,

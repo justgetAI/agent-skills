@@ -4,7 +4,7 @@ description: Spec-driven shipping for coding agents. Filesystem-based specs, tas
 compatibility: Claude Code, Codex, OpenCode, Cursor, or any markdown-instruction agent
 metadata:
   author: justgetAI
-  version: "3.4.0"
+  version: "3.5.0"
 ---
 
 # Context Engineering
@@ -44,6 +44,10 @@ Codex and OpenCode run the same skills. Claude tool names map via [references/ha
 /review                  # Multi-agent code review
 /compound                # Capture learnings + rate spec
 /pr-loop                 # PR → bots → dev → live verify → gated main
+/council                 # Three-provider review in rounds until all approve
+/modernize 123           # Rebase an old PR; keep, rework or close it
+/catch-up                # Resume old work, or drop and clean it up
+/takeover 123            # Finish someone else's PR and keep their credit
 /status                  # See where you are
 /status --teams          # View team history
 ```
@@ -60,6 +64,10 @@ Codex and OpenCode run the same skills. Claude tool names map via [references/ha
 | [review](skills/review/SKILL.md) | Multi-perspective code review | simplicity, spec, bug-hunter |
 | [compound](skills/compound/SKILL.md) | Capture learnings + rate spec | — |
 | [pr-loop](skills/pr-loop/SKILL.md) | PR → bots → dev → live verify → gated main (lets-ship 6–8) | finding-verifier, live verifier |
+| [council](skills/council/SKILL.md) | Three models from three providers review in rounds until all approve | three other-provider reviewers |
+| [modernize](skills/modernize/SKILL.md) | Rebase an old PR and decide MODERNIZE, REWORK or CLOSE | — |
+| [catch-up](skills/catch-up/SKILL.md) | Resume old work or drop it and clean up | — |
+| [takeover](skills/takeover/SKILL.md) | Finish inherited work, keep the original credit | — |
 | [compound-refresh](skills/compound-refresh/SKILL.md) | Audit `docs/solutions/` for stale/overlap (design stub) | — |
 | [status](skills/status/SKILL.md) | Progress, specs, team history | — |
 | [deepen](skills/deepen/SKILL.md) | Research to improve spec | options |

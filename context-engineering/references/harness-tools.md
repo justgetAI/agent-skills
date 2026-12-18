@@ -11,6 +11,9 @@ The skills are written with Claude Code tool names. On other harnesses, map each
 | Spawn the live verifier (`/pr-loop` 7.2) | `Task` (general-purpose) | `spawn_agent` | `task` | `invoke_subagent` (`self`) | **None.** See below |
 | Message a teammate / shutdown | `SendMessage` | `send_input` / `close_agent` | — | `send_message` / `manage_subagents` | Skip |
 | Load another skill (`/pr-loop`, `/review`) | `Skill` | Open its `SKILL.md` | `skill` | `read_file` on its `SKILL.md` | Read `skills/<name>/SKILL.md` and follow it |
+| Watch a PR (`/pr-loop` 6.2) | `watch_pull_request` / `unwatch_pull_request` in T3 Code | Same, in T3 Code | — | — | `gh pr checks <n> --watch` as the single wait; never a `sleep` loop |
+| Delegate to another provider's model (`/council`) | `delegate_task` in T3 Code | Same, in T3 Code | — | — | That provider's own CLI in read-only mode if installed; otherwise report the empty seat and ask |
+| Settle a finished thread (`/catch-up`) | `t3_thread_organize` (`settle`) in T3 Code | Same, in T3 Code | — | — | Skip; the receipt in chat is the record |
 
 ## Named Agents Off Claude
 
