@@ -1,0 +1,17 @@
+{
+  "name": "design-handover",
+  "description": "Turn a live product into a client design handover: DESIGN.md, a brand book and a checked zip of logos, colours, type and interface references",
+  "version": "1.0.0",
+  "author": {
+    "name": "justgetAI"
+  },
+  "homepage": "https://github.com/justgetAI/agent-skills",
+  "repository": "https://github.com/justgetAI/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "design",
+    "brand",
+    "handover",
+    "brand-book"
+  ]
+}

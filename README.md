@@ -93,6 +93,7 @@ Around the loop: `status` (where things stand), `audit` (document an existing co
 | [prompt-engineering](./prompt-engineering/) | One checklist distilled from the five major prompt-engineering guides |
 | [marketing-copy](./marketing-copy/) | Marketing copy with Jason Fried clarity and Made to Stick principles |
 | [design-md](./design-md/) | A project-sourced brand guide for reports, marketing pages, decks, and social graphics |
+| [design-handover](./design-handover/) | A client handover from a live product: DESIGN.md, brand book and a checked zip |
 | [orchestrating-swarms](./orchestrating-swarms/) | Multi-agent orchestration with Claude Code teams and tasks |
 
 Install any of them with `npx skills add justgetAI/agent-skills --skill <name>`, or on Claude Code with `claude plugin install <name>@justgetai-tools`.

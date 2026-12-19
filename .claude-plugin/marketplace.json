@@ -67,6 +67,18 @@
       ]
     },
     {
+      "name": "design-handover",
+      "source": "./design-handover",
+      "description": "Turn a live product into a client design handover: DESIGN.md, a brand book and a checked zip of logos, colours, type and interface references",
+      "version": "1.0.0",
+      "category": "design",
+      "tags": [
+        "design",
+        "brand",
+        "handover"
+      ]
+    },
+    {
       "name": "orchestrating-swarms",
       "source": "./orchestrating-swarms",
       "description": "Multi-agent orchestration using Claude Code's TeammateTool and Task system",
