@@ -10,7 +10,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from svg_shapes import geometry, load, shapes
+from svg_shapes import geometry, load, outline, shapes
 
 # Words that tell a client about our process, not their brand.
 DEFAULT_FORBID = [r"\bclaude\b", r"\bcodex\b", r"\bchatgpt\b", r"\bgpt-", r"\bgemini\b", r"\banthropic\b", r"\bopenai\b",
@@ -27,13 +27,6 @@ a = ap.parse_args()
 
 problems, notes = [], []
 run = lambda *c: subprocess.run(c, check=True, capture_output=True, text=True).stdout
-
-
-def outline(svg):
-    """The logo's silhouette. Catches moved, stretched or filled-in shapes that path data alone misses."""
-    png = subprocess.run(["rsvg-convert", "-w", "512", str(svg)], check=True, capture_output=True).stdout
-    return subprocess.run(["magick", "png:-", "-alpha", "extract", "-depth", "8", "gray:-"], input=png, check=True, capture_output=True).stdout
-
 
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 master = [geometry(s) for s in shapes(load(a.master))]
@@ -71,7 +64,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 json.loads(text)
             elif ext == ".svg":
                 drawn = outline(p)
-                if re.search(r"\blogos?\b", " ".join(rel.parts[:-1][-2:]), re.I):  # icons may hold only the mark
+                if any(re.fullmatch(r"(\d+\W*)?logos?", d, re.I) for d in rel.parts[:-1]):  # icons may hold only the mark
                     logos += 1
                     if drawn != master_outline or [geometry(s) for s in shapes(load(p))] != master:
                         problems.append(f"{rel}: shapes differ from the master logo")
@@ -82,6 +75,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 pages = re.search(r"Pages:\s+(\d+)", run("pdfinfo", str(p)))[1]
                 notes.append(f"{rel}: {pages} page(s)")
             elif ext in FONT:
+                run("fc-scan", str(p))  # fails if the font cannot be read
                 licence = [q.name for q in p.parent.iterdir() if re.search(r"licen[cs]e|OFL", q.name, re.I)]
                 if licence:
                     notes.append(f"{rel}: ships with {licence[0]}, confirm it allows passing the font on")

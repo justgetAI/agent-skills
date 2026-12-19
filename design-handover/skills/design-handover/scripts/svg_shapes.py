@@ -1,5 +1,6 @@
 """Shared by build_logos.py and check_pack.py: the drawable shapes of an SVG."""
 import re
+import subprocess
 import xml.etree.ElementTree as ET
 
 GEOMETRY = {
@@ -33,6 +34,12 @@ def shapes(root):
 
 def geometry(el):
     return (tag(el), *(re.sub(r"\s+", " ", el.get(a, "")).strip() for a in GEOMETRY[tag(el)]), el.get("transform", ""))
+
+
+def outline(svg):
+    """The logo's silhouette. Catches moved, stretched or filled-in shapes that path data alone misses."""
+    png = subprocess.run(["rsvg-convert", "-w", "512", str(svg)], check=True, capture_output=True).stdout
+    return subprocess.run(["magick", "png:-", "-alpha", "extract", "-depth", "8", "gray:-"], input=png, check=True, capture_output=True).stdout
 
 
 def load(path):

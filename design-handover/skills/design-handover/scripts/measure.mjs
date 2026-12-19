@@ -61,7 +61,8 @@ for (const [view, width, height, mobile] of [["desktop", 1440, 900, false], ["ph
     const res = await page.goto(new URL(p, base).href, { waitUntil: "load" });
     if (!res?.ok()) throw new Error(`${p} returned ${res?.status()}`);
     await page.waitForTimeout(4000);
-    if (host(page.url()) !== host(base)) throw new Error(`${p} redirected to ${page.url()}, a different site`);
+    const sameSite = () => { if (host(page.url()) !== host(base)) throw new Error(`${p} redirected to ${page.url()}, a different site`); };
+    sameSite();
     const name = `${view}-${i + 1}-${p.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home"}`;
     const controls = [];
     if (!mobile) {
@@ -94,6 +95,7 @@ for (const [view, width, height, mobile] of [["desktop", 1440, 900, false], ["ph
     if (screens === 1) console.warn(`NOTE ${name}: did not scroll. If it has more content, capture it by hand.`);
     if (screens === MAX_SCREENS) console.warn(`NOTE ${name}: stopped at ${MAX_SCREENS} screens, there may be more.`);
     result[`${view} ${p}`] = { url: page.url(), ...(await page.evaluate(readPage)), controls };
+    sameSite(); // a page can also redirect later
     console.log(`${name}: ${screens} screens, ${result[`${view} ${p}`].type.length} type styles, ${controls.length} controls`);
     await ctx.close();
   }

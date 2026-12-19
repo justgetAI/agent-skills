@@ -8,7 +8,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from svg_shapes import geometry, load, shapes, tag
+from svg_shapes import geometry, load, outline, shapes, tag
 
 ap = argparse.ArgumentParser(description=__doc__)
 ap.add_argument("master", type=Path)
@@ -36,7 +36,7 @@ strokes = set(re.findall(r"\bstroke\s*[=:]\s*[\"']?\s*([^\"';}\s]+)", source)) -
 if used or strokes:
     sys.exit(f"master uses {', '.join(sorted(used)) or 'strokes'}: recolour this one by hand")
 
-FILL = re.compile(r"(?<![\w-])fill\s*:[^;}]*;?")
+FILL = re.compile(r"(?<![\w-])fill\s*:[^;}]*;?", re.I)
 for spec in a.version:
     version, _, colours = spec.partition("=")
     base, *overrides = colours.split(",")
@@ -62,6 +62,9 @@ for spec in a.version:
         f.parent.mkdir(parents=True, exist_ok=True)
     svg = f"{files['SVG']}.svg"
     ET.ElementTree(root).write(svg, encoding="unicode")
+    if outline(svg) != outline(a.master):
+        Path(svg).unlink()
+        sys.exit(f"{version}: recolouring changed the logo's outline, often from an unfilled or see-through shape. Recolour by hand.")
     subprocess.run(["rsvg-convert", "-f", "pdf", "-o", f"{files['PDF']}.pdf", svg], check=True)
     for w in a.png.split(","):
         subprocess.run(["rsvg-convert", "-w", w, "-o", f"{files['PNG']}-{w}px.png", svg], check=True)

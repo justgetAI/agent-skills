@@ -1,7 +1,7 @@
 ---
 name: design-handover
 description: Turn a live site or app into a professional client design handover - one DESIGN.md, a brand book made in Paper and exported to PDF, and a zip with logos, icons, colours, type and interface references. Use whenever someone asks for a design handover, brand book, brand guidelines, style guide, logo pack, brand kit or "something to send the client" about how their product looks, even if they ask for only one of those pieces. For a design.md alone, use the design-md skill.
-compatibility: Paper MCP for the book. Node with Playwright, Python 3, rsvg-convert, poppler and ImageMagick for the scripts.
+compatibility: Paper MCP for the book. Node with Playwright, Python 3, rsvg-convert, fontconfig, poppler and ImageMagick for the scripts.
 metadata:
   author: justgetAI
   version: "1.0"
@@ -36,7 +36,7 @@ In the commands below, `$SKILL` is the folder this file is in. Set it to the ful
   node "$SKILL/scripts/measure.mjs" https://example.com OUT_DIR / /about /contact
   ```
 
-  Playwright must be installed in the folder you run it from. It saves screenshots and `measure.json`: type, colours, control states and link-preview tags at 1440 and 390 wide. Pages that hijack scrolling, need a sign-in or open menus need extra captures by hand.
+  Run it from a folder you trust that has Playwright installed, since it loads Playwright from there. It saves screenshots and `measure.json`: type, colours, control states and link-preview tags at 1440 and 390 wide. Pages that hijack scrolling, need a sign-in or open menus need extra captures by hand.
 - Desktop and phone values often differ. Record both instead of averaging or assuming one scales to the other.
 - Check each font weight against the font file. CSS can ask for a weight the file does not contain, and the book must name the one people actually see.
 - Take motion timings from the code, then watch the live page to confirm they are what runs.

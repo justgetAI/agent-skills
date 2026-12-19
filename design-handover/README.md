@@ -20,4 +20,4 @@ Ask your agent to "Make a design handover for this site".
 - `scripts/build_logos.py`: recolours one master SVG and exports SVG, PDF and PNG
 - `scripts/check_pack.py`: opens the finished zip and reports anything broken
 
-Needs the Paper MCP, Node with Playwright, Python 3, `rsvg-convert`, poppler and ImageMagick. Works alongside [design-md](../design-md/).
+Needs the Paper MCP, Node with Playwright, Python 3, `rsvg-convert`, fontconfig, poppler and ImageMagick. Works alongside [design-md](../design-md/).
