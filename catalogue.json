@@ -340,6 +340,19 @@
       "update": "auto"
     },
     {
+      "name": "design-handover",
+      "claude": {
+        "marketplace": "justgetAI/agent-skills",
+        "plugin": "design-handover@justgetai-tools"
+      },
+      "codex": {
+        "marketplace": "justgetAI/agent-skills",
+        "plugin": "design-handover@justgetai-tools"
+      },
+      "scope": "core",
+      "update": "auto"
+    },
+    {
       "name": "pstack",
       "claude": {
         "marketplace": "cursor/plugins",
