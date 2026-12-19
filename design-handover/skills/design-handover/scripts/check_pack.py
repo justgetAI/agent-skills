@@ -27,10 +27,19 @@ a = ap.parse_args()
 
 problems, notes = [], []
 run = lambda *c: subprocess.run(c, check=True, capture_output=True, text=True).stdout
+
+
+def outline(svg):
+    """The logo's silhouette. Catches moved, stretched or filled-in shapes that path data alone misses."""
+    png = subprocess.run(["rsvg-convert", "-w", "512", str(svg)], check=True, capture_output=True).stdout
+    return subprocess.run(["magick", "png:-", "-alpha", "extract", "-depth", "8", "gray:-"], input=png, check=True, capture_output=True).stdout
+
+
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 master = [geometry(s) for s in shapes(load(a.master))]
 if not master:
     sys.exit("master has no shapes")
+master_outline = outline(a.master)
 patterns = [re.compile(p, re.I) for p in DEFAULT_FORBID + [re.escape(f) for f in a.forbid]]
 
 
@@ -61,11 +70,11 @@ with tempfile.TemporaryDirectory() as tmp:
             if ext == ".json":
                 json.loads(text)
             elif ext == ".svg":
-                run("rsvg-convert", "-w", "64", "-o", str(root / "render-test.png"), str(p))
-                rest = iter(geometry(s) for s in shapes(load(p)))
-                logos += 1
-                if not all(m in rest for m in master):  # in order; extra shapes such as a background are fine
-                    problems.append(f"{rel}: shapes differ from the master logo")
+                drawn = outline(p)
+                if re.search(r"\blogos?\b", " ".join(rel.parts[:-1][-2:]), re.I):  # icons may hold only the mark
+                    logos += 1
+                    if drawn != master_outline or [geometry(s) for s in shapes(load(p))] != master:
+                        problems.append(f"{rel}: shapes differ from the master logo")
             elif ext in {".png", ".jpg", ".jpeg", ".ico", ".webp"}:
                 run("magick", "identify", str(p))
             elif ext == ".pdf":
@@ -79,7 +88,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 else:
                     problems.append(f"{rel}: font without a licence file beside it")
             elif ext not in TEXT:
-                notes.append(f"{rel}: not checked, unknown type")
+                problems.append(f"{rel}: unexpected file type, remove it or check it by hand")
         except Exception as e:
             problems.append(f"{rel}: {getattr(e, 'stderr', '') or e}".strip())
         if text:
@@ -87,6 +96,8 @@ with tempfile.TemporaryDirectory() as tmp:
             problems += [f"{rel}: contains '...{h}...'" for h in hits(text)]
     if a.book and sha(a.book) not in {sha(p) for p in files if p.suffix.lower() == ".pdf"}:
         problems.append("the approved book is not in the zip (missing or a different export)")
+    if not logos:
+        problems.append("no SVG found in a Logo folder, so no logo was compared with the master")
     if not any(p.name.lower().startswith("readme") for p in files):
         problems.append("no README")
 

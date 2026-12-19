@@ -25,16 +25,18 @@ If asked for only one piece, make that piece with the same rules.
 
 **Look in-house before asking.** Logo sources, fonts and earlier decisions are usually already in the repo, its git history, the downloads folder or past threads. Asking the client for files you hold costs the owner credibility. The logo live in production is the master, even if it began as a trace. Do not redraw it, "clean it up", or propose a replacement. Only recolour it.
 
+In the commands below, `$SKILL` is the folder this file is in. Set it to the full path first, and run the commands from the client's project.
+
 ## 1. Gather
 
 - Read the current design docs, tokens, theme, font loading, and logo and icon files. Note which document claims to be current.
 - Measure the live product, not the code's intentions:
 
   ```bash
-  node scripts/measure.mjs https://example.com OUT_DIR / /about /contact
+  node "$SKILL/scripts/measure.mjs" https://example.com OUT_DIR / /about /contact
   ```
 
-  Run it from a folder where Playwright is installed. It saves screenshots and `measure.json`: type, colours, control states and link-preview tags at 1440 and 390 wide. Pages that hijack scrolling, need a sign-in or open menus need extra captures by hand.
+  Playwright must be installed in the folder you run it from. It saves screenshots and `measure.json`: type, colours, control states and link-preview tags at 1440 and 390 wide. Pages that hijack scrolling, need a sign-in or open menus need extra captures by hand.
 - Desktop and phone values often differ. Record both instead of averaging or assuming one scales to the other.
 - Check each font weight against the font file. CSS can ask for a weight the file does not contain, and the book must name the one people actually see.
 - Take motion timings from the code, then watch the live page to confirm they are what runs.
@@ -52,7 +54,7 @@ Wait for the go before building the rest. A wrong look costs five pages here and
 
 ## 3. Write DESIGN.md
 
-Use the `design-md` skill if it is installed. Keep exactly one full guide, and cut older ones down to a pointer to it, since two guides are how the drift started. Put this in a docs-only PR: a handover does not change the product.
+Use the `design-md` skill if it is installed. It writes `design.md`; name the finished file `DESIGN.md` so the repo, book and pack all match. Keep exactly one full guide, and cut older ones down to a pointer to it, since two guides are how the drift started. Put this in a docs-only PR: a handover does not change the product.
 
 ## 4. Make the book
 
@@ -63,7 +65,7 @@ Read [references/book.md](references/book.md) for the page list, the Paper traps
 Read [references/pack.md](references/pack.md) for the folders and what must stay out. Make the logo files from the master:
 
 ```bash
-python3 scripts/build_logos.py public/logo.svg "PACK/2 Logo" --name acme \
+python3 "$SKILL/scripts/build_logos.py" public/logo.svg "PACK/2 Logo" --name acme \
   --version "full-colour-on-light=#141414,6:#E9601C" \
   --version "all-white=#FFFFFF"
 ```
@@ -73,15 +75,16 @@ The first colour fills every shape. `6:#E9601C` then recolours shape 6. Run with
 ## 6. Check it as the client would
 
 ```bash
-python3 scripts/check_pack.py "Acme - Handover Pack.zip" \
+python3 "$SKILL/scripts/check_pack.py" "Acme - Handover Pack.zip" \
   --master public/logo.svg --book "Acme - Brand Book.pdf" \
   --forbid "TICKET-PREFIX-" --forbid "retired tagline"
 ```
 
-It unzips to a fresh folder, opens every file, compares logo shapes with the master, confirms the zipped book is the approved one, and searches the text for words that must not ship. It searches for a planted word first, so a clean result means the search ran.
+It unzips to a fresh folder, opens every file, compares every SVG in the Logo folder with the master, confirms the zipped book is the approved one, and searches the text for words that must not ship. It searches for a planted word first, so a clean result means the search ran.
 
-The script cannot judge design, so also:
+The script cannot judge design or read words inside images, so also:
 
+- Look at every screenshot for internal text, such as ticket numbers, test data or private names.
 - Look at every page of the exported PDF at full size for clipping, overlaps, stranded words and broken line breaks.
 - Compare every printed colour, size and timing with your measurements.
 - Open each logo on the background it is named for.

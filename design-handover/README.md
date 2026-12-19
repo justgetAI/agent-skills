@@ -8,7 +8,7 @@ Turn a live site or app into a client handover: one `DESIGN.md`, a brand book ma
 npx skills add justgetAI/agent-skills --skill design-handover
 ```
 
-Or from the `justgetai-tools` marketplace: `claude plugin install design-handover@justgetai-tools`, or `codex plugin add design-handover@justgetai-tools`.
+Or from the `justgetai-tools` marketplace ([add it first](../README.md)): `claude plugin install design-handover@justgetai-tools`, or `codex plugin add design-handover@justgetai-tools`.
 
 ## Use
 

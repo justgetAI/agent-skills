@@ -32,9 +32,11 @@ if not master.get("viewBox"):
 # Flat fills only. Anything else would be silently damaged by a recolour.
 used = {tag(e) for e in master.iter()} & {"linearGradient", "radialGradient", "mask", "clipPath", "filter", "image", "use", "text", "pattern"}
 source = a.master.read_text()
-if used or re.search(r"stroke\s*[=:]\s*[\"']?(?!none)", source):
+strokes = set(re.findall(r"\bstroke\s*[=:]\s*[\"']?\s*([^\"';}\s]+)", source)) - {"none"}
+if used or strokes:
     sys.exit(f"master uses {', '.join(sorted(used)) or 'strokes'}: recolour this one by hand")
 
+FILL = re.compile(r"(?<![\w-])fill\s*:[^;}]*;?")
 for spec in a.version:
     version, _, colours = spec.partition("=")
     base, *overrides = colours.split(",")
@@ -43,12 +45,13 @@ for spec in a.version:
         if not re.fullmatch(r"#[0-9A-Fa-f]{6}", c):
             sys.exit(f"{version}: {c!r} is not a #RRGGBB colour")
     root = copy.deepcopy(master)
-    for parent in list(root.iter()):
-        for child in list(parent):
-            if tag(child) == "style":
-                parent.remove(child)
-        for attr in ("class", "style", "fill"):
-            parent.attrib.pop(attr, None)
+    for el in root.iter():
+        # Drop only the fill colour. Rules such as fill-rule decide where the holes are.
+        el.attrib.pop("fill", None)
+        if el.get("style"):
+            el.set("style", FILL.sub("", el.get("style")))
+        if tag(el) == "style" and el.text:
+            el.text = FILL.sub("", el.text)
     found = shapes(root)
     if bad := [k for k in overrides if not 1 <= k <= len(found)]:
         sys.exit(f"{version}: no shape {bad}, master has {len(found)}")

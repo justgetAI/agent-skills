@@ -9,6 +9,8 @@ if (!base || !out) { console.error("usage: node measure.mjs BASE_URL OUT_DIR [/p
 const { chromium } = createRequire(path.join(process.cwd(), "x.js"))("playwright");
 const MAX_SCREENS = 12;
 fs.mkdirSync(out, { recursive: true });
+if (fs.readdirSync(out).length) { console.error(`${out} is not empty. Use a new folder so old and new captures cannot mix.`); process.exit(2); }
+const host = (u) => new URL(u).host.replace(/^www\./, "");
 
 const readPage = () => {
   const type = {}, colours = {};
@@ -21,7 +23,7 @@ const readPage = () => {
     const box = el.getBoundingClientRect(), c = getComputedStyle(el);
     if (!box.width || !box.height || c.visibility === "hidden") continue;
     add(c.backgroundColor, "background");
-    if (parseFloat(c.borderTopWidth) || parseFloat(c.borderBottomWidth)) add(c.borderBottomColor, "border");
+    for (const side of ["Top", "Right", "Bottom", "Left"]) if (parseFloat(c[`border${side}Width`])) add(c[`border${side}Color`], "border");
     const text = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ").trim();
     if (!text) continue;
     add(c.color, "text");
@@ -53,13 +55,14 @@ const style = (el) => {
 const browser = await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {});
 const result = {};
 for (const [view, width, height, mobile] of [["desktop", 1440, 900, false], ["phone", 390, 844, true]]) {
-  for (const p of paths.length ? paths : ["/"]) {
+  for (const [i, p] of (paths.length ? paths : ["/"]).entries()) {
     const ctx = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 2 });
     const page = await ctx.newPage();
     const res = await page.goto(new URL(p, base).href, { waitUntil: "load" });
     if (!res?.ok()) throw new Error(`${p} returned ${res?.status()}`);
     await page.waitForTimeout(4000);
-    const name = `${view}-${p.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home"}`;
+    if (host(page.url()) !== host(base)) throw new Error(`${p} redirected to ${page.url()}, a different site`);
+    const name = `${view}-${i + 1}-${p.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home"}`;
     const controls = [];
     if (!mobile) {
       for (const el of (await page.$$("button, a, input, select, textarea")).slice(0, 40)) {
@@ -76,13 +79,13 @@ for (const [view, width, height, mobile] of [["desktop", 1440, 900, false], ["ph
         const changed = (s) => s && Object.fromEntries(Object.entries(s).filter(([k, v]) => v !== rest[k]));
         controls.push({ label, rest, hoverChanges: changed(hover), focusChanges: changed(focus) });
       }
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       await page.waitForTimeout(500);
     }
     let last = -1, screens = 0;
     while (screens < MAX_SCREENS) {
       await page.screenshot({ path: path.join(out, `${name}-${screens++}.png`) });
-      const y = await page.evaluate(() => { window.scrollBy(0, innerHeight * 0.9); return scrollY; });
+      const y = await page.evaluate(() => { window.scrollBy({ top: innerHeight * 0.9, behavior: "instant" }); return scrollY; });
       if (y === last) break;
       last = y;
       await page.waitForTimeout(1200);
@@ -90,7 +93,7 @@ for (const [view, width, height, mobile] of [["desktop", 1440, 900, false], ["ph
     }
     if (screens === 1) console.warn(`NOTE ${name}: did not scroll. If it has more content, capture it by hand.`);
     if (screens === MAX_SCREENS) console.warn(`NOTE ${name}: stopped at ${MAX_SCREENS} screens, there may be more.`);
-    result[`${view} ${p}`] = { ...(await page.evaluate(readPage)), controls };
+    result[`${view} ${p}`] = { url: page.url(), ...(await page.evaluate(readPage)), controls };
     console.log(`${name}: ${screens} screens, ${result[`${view} ${p}`].type.length} type styles, ${controls.length} controls`);
     await ctx.close();
   }

@@ -12,13 +12,20 @@ def tag(el):
     return el.tag.rsplit("}", 1)[-1] if isinstance(el.tag, str) else ""
 
 
+def draws(d):
+    """True if the path has a drawing command, or a move with extra points, which SVG reads as lines."""
+    if re.search(r"[HVLCSQTA]", d, re.I):
+        return True
+    return any(len(re.findall(r"[-+]?(?:\d+\.?\d*|\.\d+)", part)) > 2 for part in re.split(r"[Mm]", d))
+
+
 def shapes(root):
     """Shapes in document order, skipping paths that only move and draw nothing."""
     found = []
     for el in root.iter():
         if tag(el) not in GEOMETRY:
             continue
-        if tag(el) == "path" and not re.search(r"[a-ln-zA-LN-Z]", el.get("d", "")):
+        if tag(el) == "path" and not draws(el.get("d", "")):
             continue
         found.append(el)
     return found
